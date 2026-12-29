@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прокси для YouTube на MikroTik — Xray Gateway Manager и VLESS</title>
+<meta name="description" content="Настройка YouTube на Smart TV через контейнер Xray на MikroTik ARM. Выбор сборки, проверка VLESS, списки DNS и правила TCP и QUIC.">
+<link rel="canonical" href="https://youtube-na-mikrotik.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="YouTube на MikroTik — Xray Gateway Manager">
+<meta property="og:description" content="Как настроить Xray на роутере, проверить сервер VLESS и направить YouTube на Smart TV через прокси.">
+<meta property="og:url" content="https://youtube-na-mikrotik.github.io/">
+<meta property="og:image" content="https://youtube-na-mikrotik.github.io/overview.png">
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;color:#15283d;font:16px/1.55 Arial,sans-serif;--blue:#076fc5;--line:#d9e3ed}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}main,header,footer{overflow:clip}.wrap{width:min(1180px,89%);margin:auto}header .wrap,nav,.logo,.btn,.actions,.topline,.row,footer .wrap{display:flex;align-items:center}header .wrap,footer .wrap,.topline{justify-content:space-between}header{border-bottom:1px solid var(--line)}header .wrap{height:82px}.logo{font-size:23px;font-weight:bold;color:#12263a;letter-spacing:-1px;gap:10px}.logo span{color:var(--blue)}nav{gap:36px}nav a,footer{font-size:15px;color:#435468}svg{flex:none}.btn,button{font:600 15px Arial,sans-serif;cursor:pointer;border:1px solid var(--blue);background:var(--blue);color:white;border-radius:7px;display:inline-flex;justify-content:center;align-items:center;gap:12px;padding:0 23px;min-height:52px;transition:.18s}.btn:hover,button:hover{background:#005797;text-decoration:none}.outline{color:var(--blue);background:transparent}.outline:hover{background:#e2f2ff}header .btn{min-height:42px;padding:0 18px;font-size:14px}
+.hero{background:linear-gradient(110deg,#f6fafd 20%,#e5f3ff);position:relative;isolation:isolate;overflow:hidden}.hero .wrap{position:relative;padding:83px 0 74px}.label{display:flex;align-items:center;gap:12px;font:bold 13px/1.4 Arial;letter-spacing:1.6px;color:var(--blue);text-transform:uppercase}.label:before{content:"";width:32px;height:2px;background:currentColor}h1,h2,h3,p{margin:0}h1{font-size:clamp(50px,5.75vw,81px);letter-spacing:-.055em;line-height:1.02;margin:25px 0 23px}h1 span{color:var(--blue)}.intro{font-size:20px;line-height:1.5;color:#445b70;width:48%;max-width:530px}.actions{gap:14px;margin:31px 0 15px;flex-wrap:wrap}small{font-size:13px;color:#53697c}.art{position:absolute;width:52%;height:100%;right:-2%;top:0;z-index:-1;display:grid;place-items:center}.art img{position:absolute;width:96%;bottom:10%;filter:drop-shadow(0 20px 13px #18324933)}.waves{position:absolute;width:165%;height:95%;left:-18%;top:9%}.caption{position:absolute;bottom:7%;font:14px monospace;color:#46647c;display:flex;align-items:center;gap:9px}.caption:before{content:"";background:#0c82db;border-radius:50%;width:7px;height:7px}
+section.wrap{padding:72px 0}h2{font-size:clamp(32px,3.3vw,48px);letter-spacing:-.045em;line-height:1.14;margin:15px 0 36px}h3{font-size:22px;letter-spacing:-.5px;line-height:1.25}p,li{color:#43586c}p a,li a,footer a{text-decoration:underline;text-underline-offset:3px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.card{padding:28px;border:1px solid var(--line);border-radius:12px}.card svg{color:var(--blue);margin-bottom:19px}.card p,.step p{margin-top:10px}.panel{background:#f3f8fc}.step{display:grid;grid-template-columns:60px 1fr;gap:18px;border-top:1px solid #cedeea;padding:27px 0}.step>span{font:bold 24px monospace;color:var(--blue)}.step p{max-width:850px}.step .btn{margin:20px 0 9px}.step small{display:block}.fields{display:grid;grid-template-columns:2fr 1fr 2fr;gap:16px;margin:24px 0}input{display:block;width:100%;padding:14px;border:1px solid #afc3d6;border-radius:6px;font:16px monospace;margin-top:7px}label{font-size:15px;font-weight:bold}#error{color:#9e3025}pre{padding:24px;background:#10283e;color:white;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 monospace}code{overflow-wrap:anywhere}details{border-top:1px solid var(--line);padding:20px 0}summary{cursor:pointer;font-size:19px;font-weight:bold}details p{max-width:850px;margin-top:12px}footer{border-top:1px solid var(--line);padding:35px 0}footer .wrap{gap:16px;flex-wrap:wrap}.row{gap:16px;flex-wrap:wrap}
+@media(max-width:1050px){nav{gap:16px}.art img{bottom:18%}.intro{font-size:18px}.actions .btn{padding:0 15px}.card{padding:20px}}
+@media(max-width:900px){nav{display:none}.art{right:-6%}.hero .wrap{padding:55px 0}.intro{width:53%}.art img{bottom:24%}.caption{bottom:19%}.cards{gap:12px}.actions{gap:9px}.actions .btn{font-size:14px;padding:0 12px}}
+@media(max-width:730px){header .wrap{height:67px}.logo{font-size:19px;gap:6px}.logo svg{width:29px}header .btn{font-size:13px;padding:0 10px;min-height:37px;gap:6px}.hero .wrap{padding:42px 0 20px}.art{position:relative;width:100%;height:auto;aspect-ratio:1.35;right:0;margin:8px auto 0;max-width:420px}.art img{bottom:6%;width:83%}.caption{bottom:0;font-size:12px}.waves{top:0;left:-32%}.intro{width:auto;font-size:17px}h1{font-size:clamp(43px,12vw,64px);margin:17px 0}.label{font-size:11px}.actions{margin:23px 0 10px}.actions .btn{min-height:46px;flex:auto;gap:7px}.cards,.fields{grid-template-columns:1fr}.card svg{margin-bottom:10px}section.wrap{padding:47px 0}.step{grid-template-columns:1fr;gap:9px}.step>span{font-size:18px}h2{margin-bottom:25px}small{font-size:12px}summary{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.art .screen{width:96%;position:relative;display:block;margin-left:5%}.screen img{width:100%;display:block;position:static;border-radius:10px;box-shadow:0 18px 46px #20487628;border:1px solid #c6daed;filter:none}.caption{bottom:9%}.fields{grid-template-columns:repeat(3,minmax(0,1fr))}.step>div{min-width:0}.step a{overflow-wrap:anywhere}.step details{margin-top:15px;padding:14px 0 0}.shot{display:block;width:100%;max-width:820px;margin-top:14px;border-radius:8px;border:1px solid var(--line)}.step summary{font-size:16px;color:var(--blue)}.logo img{width:34px}.logo{font-size:20px}.intro{width:46%}.card .num{font-size:14px;letter-spacing:1px;color:var(--blue);font-weight:bold;display:block;margin-bottom:14px}.card a{display:inline-block;margin-top:14px}.step pre{margin-bottom:10px}.art{z-index:0;pointer-events:none}.screen{pointer-events:auto}.waves{z-index:-1}.hero .wrap{isolation:isolate}.hero .art{z-index:-1}.caption{position:static;margin-top:18px;justify-content:center}.step ul{padding-left:22px}
+@media(max-width:1000px){nav{display:none}.intro{width:50%}.art{right:-2%;width:51%}.actions{max-width:52%}.logo{font-size:18px}}
+@media(max-width:730px){.art,.intro,.actions{width:100%;max-width:none}.art{right:0;aspect-ratio:auto;margin:30px 0 8px}.art .screen{margin:0;width:100%}.fields{grid-template-columns:1fr}.logo img{width:25px}.logo{font-size:16px;letter-spacing:-.6px}.logo span{display:none}.caption{font-size:11px}.step pre{padding:14px}}
+#generator h2{margin-bottom:16px}
+#generator .fields{gap:24px;margin:28px 0}
+.fields>div{min-width:0}
+.fields label{display:block;font-size:16px}
+.fields small,.field-error:not(:empty){display:block;font-size:14px;line-height:1.48;margin-top:9px}
+.fields input[aria-invalid=true]{border-color:#b12e22;background:#fffafa}
+.fields input[aria-invalid=true]:focus{outline:2px solid #b12e2244;outline-offset:2px}
+.field-error{color:#a62a20;overflow-wrap:anywhere}
+#generator .row small{max-width:420px}
+@media(max-width:900px){#generator .fields{grid-template-columns:1fr}}
+</style>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="tg" viewBox="0 0 24 24"><path fill="currentColor" d="M21 3 2 10.5q-2 .9 0 1.6l4.8 1.5 11-7q.8-.3.3.4l-9 8 .1 4.4q.4.8 1.1 0l2.5-2.5 5.2 3.8q1.5.9 1.9-1L23 4q.2-1.7-2-1"/></symbol></svg>
+<header><div class="wrap"><a class="logo" href="#home"><img src="mark.svg" alt=""><b>Xray Gateway<span> Manager</span></b></a>
+<nav><a href="#needs">Совместимость</a><a href="#guide">Установка</a><a href="#panel">Панель</a><a href="#generator">Маршруты</a><a href="#faq">Вопросы</a></nav>
+<a class="btn outline" href="https://github.com/tarasnick1/xray-gateway-manager">GitHub ↗</a></div></header>
+<main id="home"><div class="hero"><div class="wrap">
+<div class="label">RouterOS 7 · ARM 32-bit · VLESS</div>
+<h1>YouTube<br>на <span>MikroTik</span></h1>
+<p class="intro">Направьте YouTube на Smart TV через Xray. Шлюз работает на самом роутере. Остальные сайты открываются через провайдера, а компьютер можно выключить.</p>
+<div class="actions"><a class="btn" href="#needs">Начать настройку <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2v14m-6-6 6 6 6-6"/></svg></a><a class="btn outline" href="https://t.me/ProtectNetVPN_bot?start=referral_249245365" rel="sponsored noopener" target="_blank"><svg width="19" height="19"><use href="#tg"/></svg>Открыть ProtectNet</a></div>
+<small>ProtectNet — партнёрская ссылка на Telegram-бота</small>
+<div class="art"><svg class="waves" viewBox="0 0 900 500" aria-hidden="true"><defs><linearGradient id="ink"><stop stop-color="#1c92df" stop-opacity="0"/><stop offset=".42" stop-color="#289fe8" stop-opacity=".5"/><stop offset="1" stop-color="#0070cc" stop-opacity=".12"/></linearGradient></defs><g id="lines" stroke="url(#ink)" fill="none"></g></svg><div class="screen"><a href="overview.png"><img src="overview.png" alt="Обзор Xray Manager с графиками загрузки RouterOS и Docker"></a><div class="caption">Xray Manager · Демо панели на Mac</div></div></div>
+</div></div>
+<section class="wrap" id="needs"><div class="label">Перед началом</div><h2>Что понадобится</h2>
+<div class="cards">
+<article class="card"><span class="num">01 / ОБЯЗАТЕЛЬНО</span><h3>MikroTik с контейнерами</h3><p>В System → Resources проверьте Architecture Name. Для сборок проекта нужно значение <code>arm</code>. Инструкция рассчитана на RouterOS 7.25.3 и IPv4.</p><a href="#guide">Выбрать сборку ↓</a></article>
+<article class="card"><span class="num">02 / ОБЯЗАТЕЛЬНО</span><h3>Профиль VLESS</h3><p>Для шлюза нужны параметры одного узла. Получите их у своего провайдера или запросите подписку ProtectNet в Telegram.</p><a href="https://t.me/ProtectNetVPN_bot?start=referral_249245365" rel="sponsored noopener" target="_blank">ProtectNet · партнёрская ссылка ↗</a></article>
+<article class="card"><span class="num">03 / ПО ЖЕЛАНИЮ</span><h3>Mac или Synology</h3><p>Панель проверяет серверы, показывает нагрузку и обновляет списки адресов. Для автономного шлюза достаточно настроить DNS вручную.</p><a href="#panel">Посмотреть панель ↓</a></article>
+</div></section>
+<div class="panel"><section class="wrap" id="guide"><div class="label">Xray Gateway Manager</div><h2>Установка на MikroTik</h2>
+<article class="step"><span>01</span><div><h3>Проверьте роутер и скачайте образ</h3><p>Сохраните резервную копию вне роутера. Проверьте пакет container, разрешение контейнеров в Device Mode и место для распаковки. Для постоянной работы предпочтителен отдельный диск ext4.</p>
+<p>Для 32-битного ARM с неизвестной поддержкой VFP выберите <code>xray-armv5.tar</code>. Для ARMv7 с VFPv3 и hard-float подходит <code>xray-armv7.tar</code>. Для ARM64, MIPS и x86 эти образы не подходят. Скачайте также <code>config.example.json</code> и сверьте файлы с <code>SHA256SUMS</code>.</p>
+<div class="row"><a class="btn" href="https://github.com/tarasnick1/xray-gateway-manager/releases/latest">Скачать с GitHub ↗</a><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#backup">Подготовка роутера</a><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#upgrade">Обновление xray-v5</a></div></div></article>
+<article class="step"><span>02</span><div><h3>Подготовьте config.json для одного сервера</h3><p>Скопируйте <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/gateway/example/config.example.json">пример конфигурации</a> в config.json. В outbounds укажите адрес, порт, UUID, транспорт и параметры защиты вашего узла. Пример рассчитан на WS и TLS. Для REALITY нужен соответствующий раздел streamSettings из профиля провайдера. Оставьте локальный SOCKS на 127.0.0.1:1080 с UDP.</p><p>Ссылка подписки подходит для <a href="#panel">проверки в панели</a>. Самому контейнеру нужен готовый файл Xray. Храните его и персональную ссылку в закрытом месте.</p>
+<a class="btn" href="https://t.me/ProtectNetVPN_bot?start=referral_249245365" rel="sponsored noopener" target="_blank">Получить подписку в ProtectNet ↗</a><small>Автор может получить вознаграждение за покупку по ссылке.</small></div></article>
+<article class="step"><span>03</span><div><h3>Запустите контейнер и проверьте связь</h3><p>В WinBox → Files загрузите TAR в disk1, а config.json в disk1/xray-config. Если путь отличается, исправьте его во всех командах. По инструкции создайте <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#bridge">мост br-containers, veth-xray и NAT</a>. Сверьте подсети с вашей сетью. Затем <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#gateway">подключите каталог конфигурации только для чтения, импортируйте TAR и запустите шлюз</a>.</p><p>Дождитесь GATEWAY_READY в журнале и проверьте ARP и ping. В примере адрес контейнера — 172.30.90.2. Успешный ping подтверждает связь внутри сети. Воспроизведение проверим отдельно.</p>
+<pre>/ping 172.30.90.2 count=5
+/ip arp print where address=172.30.90.2</pre></div></article>
+<article class="step"><span>04</span><div><h3>Подготовьте список youtube</h3><p>Укажите роутер как DNS-сервер телевизора. Разрешайте запросы только из доверенной сети. Добавьте домены через панель ниже или <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#dns">вручную через DNS Static</a>. После запроса к www.youtube.com проверьте динамические IPv4 в IP → Firewall → Address Lists → youtube.</p><p><a href="#generator">Список готов? Перейти к маршрутизации ↓</a></p></div></article>
+</section></div>
+<section class="wrap" id="panel"><div class="label">Дополнительная настройка</div><h2>Панель Xray Manager</h2>
+<p>Выбор сервера меняет локальный SOCKS5 на Mac или NAS. Чтобы переключить телевизор, обновите config.json на MikroTik и перезапустите шлюз.</p>
+<article class="step"><span>01</span><div><h3>Запустите панель локально</h3><p>На Mac запустите Docker Desktop и соберите проект для своей архитектуры по инструкции. Выполните <code>docker compose up -d --build</code> и откройте 127.0.0.1:8787. Для <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/SYNOLOGY.md">Synology</a> используйте Container Manager и SSH-туннель на 127.0.0.1:18787. При первом входе введите admin в оба поля и сразу задайте новый пароль длиной от 12 символов. <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/PANEL.md#start">Подробнее ↗</a></p><details><summary>Показать экран панели</summary><a href="overview.png"><img class="shot" loading="lazy" src="overview.png" alt="Запустите панель локально — демо из документации проекта"></a></details></div></article>
+<article class="step"><span>02</span><div><h3>Добавьте подписку ProtectConnect</h3><p>Откройте «Подписки» → «Добавить ссылку». Введите имя и личную HTTPS-ссылку с домена bot.protectconnect.xyz. Нажмите «Сохранить и обновить». Проверьте количество узлов. Ссылка на Telegram и отдельная строка vless:// для этого поля не подходят. <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/PANEL.md#subscriptions">Подробнее ↗</a></p><details><summary>Показать экран панели</summary><a href="add.png"><img class="shot" loading="lazy" src="add.png" alt="Добавьте подписку ProtectConnect — демо из документации проекта"></a></details></div></article>
+<article class="step"><span>03</span><div><h3>Проверьте серверы</h3><p>В разделе «Прокси» нажмите «Проверить все». Панель измерит время до ответа HTTP 204 от YouTube. Это задержка запроса. Скорость видео нужно проверить на телевизоре. Нажмите «Выбрать», чтобы активировать сервер для локального SOCKS5. <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/PANEL.md#proxies">Подробнее ↗</a></p><details><summary>Показать экран панели</summary><a href="proxies.png"><img class="shot" loading="lazy" src="proxies.png" alt="Проверьте серверы — демо из документации проекта"></a></details></div></article>
+<article class="step"><span>04</span><div><h3>Подключите роутер по HTTPS</h3><p>Для синхронизации <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#rest">настройте REST и сертификат</a>. В «Подключении» укажите HTTPS-адрес без /rest, логин отдельного пользователя и пароль. Для самоподписанного сертификата сверьте отпечаток SHA-256. Нажмите «Проверить и сохранить». Закройте доступ из интернета. <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/PANEL.md#router">Подробнее ↗</a></p><details><summary>Показать экран панели</summary><a href="router.png"><img class="shot" loading="lazy" src="router.png" alt="Подключите роутер по HTTPS — демо из документации проекта"></a></details></div></article>
+<article class="step"><span>05</span><div><h3>Сравните списки перед отправкой</h3><p>Откройте «Списки сервисов» → YouTube → «Обновить» → «Сравнить с RouterOS». Проверьте добавления, удаления и сохранённые ручные записи. Нажмите «Применить изменения». После проверки можно включить «Авто» для суточной синхронизации. Маршруты, mangle и NAT настраиваются отдельно. <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/PANEL.md#lists">Подробнее ↗</a></p><details><summary>Показать экран панели</summary><a href="preview.png"><img class="shot" loading="lazy" src="preview.png" alt="Сравните списки перед отправкой — демо из документации проекта"></a></details></div></article>
+</section>
+<div class="panel"><section class="wrap" id="generator"><div class="label">Маршрутизация · IPv4</div><h2>YouTube на одном телевизоре</h2>
+<p>Когда шлюз Xray запущен и список <code>youtube</code> заполнен, соберите правила для телевизора. Откройте WinBox и замените примеры в полях значениями из своей сети.</p>
+<form novalidate>
+<div class="fields">
+<div>
+<label for="server">IP контейнера Xray</label>
+<input id="server" placeholder="172.30.90.2" inputmode="decimal" aria-describedby="server-error server-help">
+<span class="field-error" id="server-error" role="alert"></span>
+<small id="server-help">В <b>Interfaces → VETH</b> откройте <b>veth-xray</b>. Скопируйте IP из поля Address без маски. Например, из 172.30.90.2/24 возьмите <b>172.30.90.2</b>. Поле Gateway здесь не используется.</small>
+</div>
+<div>
+<label for="bridge">Интерфейс сети телевизора</label>
+<input id="bridge" placeholder="bridge" autocapitalize="none" spellcheck="false" aria-describedby="bridge-error bridge-help">
+<span class="field-error" id="bridge-error" role="alert"></span>
+<small id="bridge-help">В <b>IP → Addresses</b> найдите адрес роутера в сети телевизора. Скопируйте имя из колонки <b>Interface</b>. Если порт lan5 входит в мост bridge и адрес назначен мосту, введите <b>bridge</b>.</small>
+</div>
+<div>
+<label for="client">IP телевизора</label>
+<input id="client" placeholder="192.168.88.50" inputmode="decimal" aria-describedby="client-error client-help">
+<span class="field-error" id="client-error" role="alert"></span>
+<small id="client-help">В <b>IP → DHCP Server → Leases</b> найдите телевизор по MAC-адресу из его сетевых настроек. Скопируйте <b>Address</b> и нажмите <b>Make Static</b>, чтобы закрепить этот IP. У телевизора и роутера разные адреса.</small>
+</div>
+</div>
+<div class="row"><button type="submit">Сгенерировать команды</button><small>Страница только готовит команды в браузере. Чтобы изменить настройки, выполните их в WinBox → New Terminal.</small></div>
+</form>
+<div id="result" hidden><p style="margin-top:24px">Для новой установки. В Safe Mode выполняйте только строки для отсутствующих объектов. Убедитесь, что маршрут добавляется в to-youtube. Оба правила mangle создаются выключенными.</p><pre></pre><button class="outline" id="copy">Скопировать команды</button></div>
+<article class="step" style="margin-top:30px"><span>✓</span><div><h3>Проверьте маршрут и запустите видео</h3><p>Убедитесь, что у таблицы to-youtube включён FIB, маршрут активен и ведёт к контейнеру. Исключите выбранные соединения из FastTrack в обе стороны. Сверьте <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#routing">правила в IP → Firewall → Mangle</a> и поочерёдно включите XGM YouTube TCP и XGM YouTube QUIC.</p><p>Запустите новое видео. Должны расти счётчики TCP или QUIC и проходить трафик через veth-xray. Проверьте другие сайты. Только после этого можно <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#lan">подключить всю LAN</a>.</p></div></article></section></div>
+<section class="wrap" id="faq"><div class="label">Диагностика</div><h2>Частые вопросы</h2>
+<details><summary>Можно ли выключить компьютер?</summary><p>Да. Контейнер и правила работают на MikroTik. Пока панель выключена, приостановлены её проверки и автоматическое обновление списков.</p></details>
+<details><summary>Почему в панели сервер изменился, а на телевизоре нет?</summary><p>На роутере используется отдельный профиль. Обновите config.json в подключённом каталоге, перезапустите шлюз и проверьте журнал.</p></details>
+<details><summary>Почему открывается YouTube, но видео не загружается?</summary><p>Проверьте googlevideo.com в DNS, UDP 443, FastTrack и поддержку UDP у сервера. DoH на клиенте может обойти DNS роутера. Правила охватывают только IPv4, а общие IP сетей доставки контента могут затронуть другие сайты. <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#diagnostics">Диагностика по симптомам</a></p></details>
+<details><summary>Как вернуть обычный маршрут?</summary><p>Отключите созданные правила XGM YouTube TCP и XGM YouTube QUIC. Восстановите прежние настройки FastTrack, если меняли их, и откройте новое соединение. Для возврата старой версии шлюза используйте <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#upgrade">инструкцию по откату</a>.</p></details>
+</section></main>
+<footer><div class="wrap"><span>Xray Gateway Manager · Независимый проект для MikroTik</span><div class="row"><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md">RouterOS</a><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/PANEL.md">Панель</a><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/SECURITY.md">Безопасность</a><a href="#home">Наверх ↑</a></div></div></footer>
+<script>
+for(let i=0;i<34;i++){
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.setAttribute('d',`M0 ${310+i*4} C260 ${310-i*5} 390 ${580-i*7} 630 ${243-i*4} S870 ${105+i*8} 970 ${42+i*8}`);
+ document.querySelector('#lines').append(path);
+}
+const form=document.querySelector('form'),result=document.querySelector('#result'),pre=document.querySelector('#result pre'),copy=document.querySelector('#copy');
+const fields=[...form.querySelectorAll('input')];
+function ipError(ip,example){
+ if(!ip)return 'Укажите IP из WinBox.';
+ const parts=ip.split('.');
+ if(parts.length!==4||!parts.every(n=>/^(0|[1-9]\d{0,2})$/.test(n)&&+n<256)){
+  return 'Введите четыре числа от 0 до 255 через точки без маски, например '+example+'.';
+ }
+ const [a,b]=parts.map(Number);
+ if(a===10||a===192&&b===168||a===172&&b>=16&&b<=31)return '';
+ if(a===172)return ip+' вне частного диапазона 172.16.0.0–172.31.255.255. Сверьте адрес с WinBox.';
+ return 'Генератор рассчитан на частные адреса 10.x.x.x, 172.16.x.x–172.31.x.x или 192.168.x.x. Сверьте IP с WinBox.';
+}
+function showError(field,message){
+ field.setAttribute('aria-invalid',String(Boolean(message)));
+ document.getElementById(field.id+'-error').textContent=message;
+}
+form.oninput=e=>{
+ result.hidden=true;
+ copy.textContent='Скопировать команды';
+ showError(e.target,'');
+ if(e.target.id==='server' && fields[2].value.trim())showError(fields[2],ipError(fields[2].value.trim(),fields[2].placeholder));
+};
+form.onsubmit=e=>{
+ e.preventDefault();
+ const [server,bridge,client]=fields.map(el=>el.value.trim());
+ const errors=[
+  ipError(server,fields[0].placeholder),
+  /^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,62}$/.test(bridge)?'':'Введите имя интерфейса из WinBox. Генератор принимает латинские буквы, цифры, точку, дефис и подчёркивание.',
+  ipError(client,fields[2].placeholder)||(server===client?'IP телевизора совпадает с IP контейнера. Проверьте адрес телевизора в Leases.':'')
+ ];
+ fields.forEach((field,i)=>showError(field,errors[i]));
+ const first=errors.findIndex(Boolean);
+ if(first!==-1){result.hidden=true;fields[first].focus();return}
+ pre.textContent=`/routing table add name=to-youtube fib
+/ip route add dst-address=0.0.0.0/0 gateway=${server}@main routing-table=to-youtube distance=1 comment="XGM YouTube route"
+/ip firewall mangle add chain=prerouting in-interface=${bridge} src-address=${client}/32 dst-address-list=youtube dst-address-type=!local protocol=tcp dst-port=80,443 action=mark-routing new-routing-mark=to-youtube passthrough=no comment="XGM YouTube TCP" disabled=yes
+/ip firewall mangle add chain=prerouting in-interface=${bridge} src-address=${client}/32 dst-address-list=youtube dst-address-type=!local protocol=udp dst-port=443 action=mark-routing new-routing-mark=to-youtube passthrough=no comment="XGM YouTube QUIC" disabled=yes
+/ip route print detail where routing-table=to-youtube`;
+ result.hidden=false;
+};
+copy.onclick=async()=>{
+ try{await navigator.clipboard.writeText(pre.textContent);copy.textContent='Скопировано'}
+ catch{window.getSelection().selectAllChildren(pre);copy.textContent='Скопируйте выделенный текст вручную'}
+};
+</script>
+</html>
