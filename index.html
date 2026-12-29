@@ -103,6 +103,19 @@ section.wrap{padding:72px 0}h2{font-size:clamp(32px,3.3vw,48px);letter-spacing:-
 <details><summary>Почему в панели сервер изменился, а на телевизоре нет?</summary><p>На роутере используется отдельный профиль. Обновите config.json в подключённом каталоге, перезапустите шлюз и проверьте журнал.</p></details>
 <details><summary>Почему открывается YouTube, но видео не загружается?</summary><p>Проверьте googlevideo.com в DNS, UDP 443, FastTrack и поддержку UDP у сервера. DoH на клиенте может обойти DNS роутера. Правила охватывают только IPv4, а общие IP сетей доставки контента могут затронуть другие сайты. <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#diagnostics">Диагностика по симптомам</a></p></details>
 <details><summary>Как вернуть обычный маршрут?</summary><p>Отключите созданные правила XGM YouTube TCP и XGM YouTube QUIC. Восстановите прежние настройки FastTrack, если меняли их, и откройте новое соединение. Для возврата старой версии шлюза используйте <a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md#upgrade">инструкцию по откату</a>.</p></details>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=116280576', 'ym');
+
+    ym(116280576, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/116280576" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 </section></main>
 <footer><div class="wrap"><span>Xray Gateway Manager · Независимый проект для MikroTik</span><div class="row"><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/ROUTEROS.md">RouterOS</a><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/docs/PANEL.md">Панель</a><a href="https://github.com/tarasnick1/xray-gateway-manager/blob/main/SECURITY.md">Безопасность</a><a href="#home">Наверх ↑</a></div></div></footer>
 <script>
